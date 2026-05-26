@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Дневник Вожатого — Intelkids Camp</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Nunito:wght@700;900&display=swap');
+
+    :root {
+      --brand-purple: #7b4fb5;
+      --brand-purple-dark: #5e3396;
+      --brand-green: #8cc63f;
+      --brand-blue: #7dd3f7;
+      --brand-dark: #2d1b4d;
+    }
+
+    body {
+      font-family: 'Manrope', sans-serif;
+      background: #f4f6fe;
+      color: var(--brand-dark);
+    }
+
+    .font-brand {
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid #eef2ff;
+      border-radius: 1.5rem;
+      box-shadow: 0 10px 30px rgba(123, 79, 181, 0.04);
+    }
+
+    /* Стилизация скроллбара */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c7d2fe;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #818cf8;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-12">
+
+  <!-- НАДПИСЬ РУКОВОДИТЕЛЮ (УВЕДОМЛЕНИЯ В РЕАЛЬНОМ ВРЕМЕНИ) -->
+  <div id="alertBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-xl transition-all duration-500 transform -translate-y-24 opacity-0">
+    <div class="bg-rose-600 text-white p-4 rounded-2xl shadow-2xl flex items-center justify-between border-2 border-rose-400">
+      <div class="flex items-center gap-3">
+        <i class="fa-solid fa-triangle-exclamation text-2xl animate-pulse"></i>
+        <div>
+          <h4 class="font-bold text-sm">СИГНАЛ РУКОВОДИТЕЛЮ</h4>
+          <p id="alertBannerText" class="text-xs text-rose-100"></p>
+        </div>
+      </div>
+      <button onclick="closeAlertBanner()" class="text-white hover:text-rose-200">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="max-w-6xl mx-auto px-4 pt-6">
+    <!-- ХЕДЕР -->
+    <header class="flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
+      <div class="flex items-center gap-4">
+        <div class="w-16 h-16 bg-indigo-100 rounded-2xl flex items-center justify-center text-[#7b4fb5] shadow-inner">
+          <i class="fa-solid fa-campground text-3xl"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl font-brand font-black text-indigo-950 tracking-tight flex items-center gap-2">
+            INTELKIDS <span class="bg-indigo-600 text-white text-[10px] px-2.5 py-1 rounded-full font-sans font-bold uppercase">CAMP CRM</span>
+          </h1>
+          <p class="text-sm text-slate-500 font-medium">Ежедневный психологический трекер смены</p>
+        </div>
+      </div>
+      <!-- ПЕРЕКЛЮЧАТЕЛЬ СТРАНИЦ -->
+      <div class="bg-indigo-50/80 p-1.5 rounded-2xl border border-indigo-100 flex gap-2 w-full md:w-auto overflow-x-auto">
+        <button onclick="switchTab('tab-form')" id="btn-tab-form" class="px-5 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap bg-indigo-600 text-white shadow-md">
+          <i class="fa-solid fa-pen-to-square mr-2"></i>Дневник Вожатого
+        </button>
+        <button onclick="switchTab('tab-crm')" id="btn-tab-crm" class="px-5 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap text-indigo-600 hover:bg-indigo-100/50">
+          <i class="fa-solid fa-chart-line mr-2"></i>Панель Управления / Чат
+        </button>
+        <button onclick="switchTab('tab-parents')" id="btn-tab-parents" class="px-5 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap text-indigo-600 hover:bg-indigo-100/50">
+          <i class="fa-solid fa-baby-carriage mr-2"></i>Итоги для Родителей (14 дней)
+        </button>
+      </div>
+    </header>
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <main>
+      
+      <!-- ВКЛАДКА 1: ЕЖЕДНЕВНАЯ ФОРМА ВОЖАТОГО -->
+      <section id="tab-form" class="tab-content block space-y-6">
+        
+        <!-- ДЕНЬ 1: РЕГИСТРАЦИЯ ВОЖАТОГО -->
+        <div id="step-registration" class="glass-card p-6 md:p-8 border-l-[8px] border-indigo-500">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-8 h-8 bg-indigo-100 text-indigo-700 rounded-full flex items-center justify-center font-bold text-sm">1</span>
+            <h2 class="text-lg font-bold text-slate-900">Регистрация на смене (заполняется 1 раз)</h2>
+          </div>
+          <p class="text-xs text-slate-500 mb-6">❗ Список детей, контакты родителей и возраст уже внесены администрацией. Вам нужно лишь выбрать себя и отряд.</p>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+              <label class="text-[10px] font-black text-indigo-400 uppercase tracking-wider mb-2 block">Кто заполняет (Вожатый)</label>
+              <select id="reg-counselor" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3.5 outline-none focus:border-indigo-400 font-semibold transition-all">
+                <option value="Мария Петрова">Мария Петрова (Старший отряд)</option>
+                <option value="Алексей Смирнов">Алексей Смирнов (Младший отряд)</option>
+                <option value="Анна Ковалева">Анна Ковалева (Средний отряд)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] font-black text-indigo-400 uppercase tracking-wider mb-2 block">Выбор отряда</label>
+              <select id="reg-group" onchange="loadGroupStudents()" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3.5 outline-none focus:border-indigo-400 font-semibold transition-all">
+                <option value="1">1 отряд — «Альфа-Космонавты»</option>
+                <option value="2">2 отряд — «Нейро-Ракеты»</option>
+                <option value="3">3 отряд — «Искатели приключений»</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] font-black text-indigo-400 uppercase tracking-wider mb-2 block">День смены</label>
+              <select id="reg-day" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3.5 outline-none focus:border-indigo-400 font-semibold transition-all">
+                <option value="1">День 1 — Заезд и знакомство</option>
+                <option value="2">День 2 — Сплочение коллектива</option>
+                <option value="3" selected>День 3 — Адаптация и выявление лидеров</option>
+                <option value="4">День 4 — Первая проектная игра</option>
+                <option value="5">День 5 — Спортивный марафон</option>
+                <option value="6">День 6 — Середина первой недели</option>
+                <option value="7">День 7 — Экватор смены</option>
+                <option value="8">День 8 — Родительский день (онлайн)</option>
+                <option value="9">День 9 — Психологический тренинг</option>
+                <option value="10">День 10 — Творческий фестиваль</option>
+                <option value="11">День 11 — Сплочение микрогрупп</option>
+                <option value="12">День 12 — Сбор обратной связи</option>
+                <option value="13">День 13 — Прощальный костер</option>
+                <option value="14">День 14 — Разъезд</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- ЕЖЕДНЕВНАЯ ФОРМА -->
+        <div id="daily-form-container" class="space-y-6">
+          
+          <!-- БЛОК 1: СОСТОЯНИЕ ОТРЯДА -->
+          <div class="glass-card p-6 md:p-8 border-l-[8px] border-emerald-500">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center font-bold text-sm">2</span>
+                <h2 class="text-lg font-bold text-slate-900">Блок 1. Состояние отряда (быстрая оценка)</h2>
+              </div>
+              <!-- Быстрый светофор статуса -->
+              <div class="flex items-center gap-2 bg-slate-50 p-1 rounded-xl border border-slate-200">
+                <button type="button" onclick="setSquadStatus('stable')" id="status-stable" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-emerald-100 text-emerald-800">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Стабильно (🟢)
+                </button>
+                <button type="button" onclick="setSquadStatus('tension')" id="status-tension" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-amber-600 hover:bg-amber-50">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Напряжения (🟡)
+                </button>
+                <button type="button" onclick="setSquadStatus('crisis')" id="status-crisis" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-rose-600 hover:bg-rose-50">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Кризис / Конфликт (🔴)
+                </button>
+              </div>
+            </div>
+
+            <!-- Раскрывающееся меню при желтом или красном статусе -->
+            <div id="squad-tension-block" class="hidden bg-amber-50 border-2 border-amber-100 rounded-2xl p-4 mb-6 animate-in fade-in">
+              <span class="text-[10px] font-black text-amber-700 uppercase tracking-wider mb-2 block">Выявленные маркеры напряжения отряда:</span>
+              <div class="flex flex-wrap gap-2">
+                <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl text-xs font-bold border border-amber-200 cursor-pointer hover:bg-amber-100/30">
+                  <input type="checkbox" name="tension-type" value="конфликт" class="rounded text-amber-600 focus:ring-amber-500">
+                  <span>Разногласия / конфликт</span>
+                </label>
+                <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl text-xs font-bold border border-amber-200 cursor-pointer hover:bg-amber-100/30">
+                  <input type="checkbox" name="tension-type" value="изоляция" class="rounded text-amber-600 focus:ring-amber-500">
+                  <span>Изоляция кого-то из участников</span>
+                </label>
+                <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl text-xs font-bold border border-amber-200 cursor-pointer hover:bg-amber-100/30">
+                  <input type="checkbox" name="tension-type" value="дисциплина" class="rounded text-amber-600 focus:ring-amber-500">
+                  <span>Нарушение дисциплины группой</span>
+                </label>
+                <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl text-xs font-bold border border-amber-200 cursor-pointer hover:bg-amber-100/30">
+                  <input type="checkbox" name="tension-type" value="усталость" class="rounded text-amber-600 focus:ring-amber-500">
+                  <span>Сильная усталость отряда</span>
+                </label>
+                <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl text-xs font-bold border border-amber-200 cursor-pointer hover:bg-amber-100/30">
+                  <input type="checkbox" name="tension-type" value="спад" class="rounded text-amber-600 focus:ring-amber-500">
+                  <span>Общий эмоциональный спад</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Сетка параметров состояния -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+              <div>
+                <label class="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-2 block">1. Настроение отряда</label>
+                <select id="squad-mood" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 outline-none focus:border-emerald-400 font-bold text-sm transition-all">
+                  <option value="😊 приподнятое">😊 приподнятое</option>
+                  <option value="🙂 стабильное">🙂 стабильное</option>
+                  <option value="😐 уставшее">😐 уставшее</option>
+                  <option value="😕 напряжённое">😕 напряжённое</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-2 block">2. Организованность</label>
+                <select id="squad-org" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 outline-none focus:border-emerald-400 font-bold text-sm transition-all">
+                  <option value="высокий уровень самостоятельности">Высокий уровень самостоятельности</option>
+                  <option value="рабочий уровень">Рабочий уровень</option>
+                  <option value="требуется помощь старшего">Требуется помощь старшего вожатого</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-2 block">3. Групповая динамика</label>
+                <select id="squad-dynamics" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 outline-none focus:border-emerald-400 font-bold text-sm transition-all">
+                  <option value="коллектив сплочается">Коллектив сплочается</option>
+                  <option value="формируются мини-группы">Формируются мини-группы</option>
+                  <option value="есть изолированные дети">Есть изолированные дети</option>
+                  <option value="наблюдаются напряжения">Наблюдаются напряжения</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-2 block">4. Нужна помощь старшего?</label>
+                <select id="squad-help" onchange="checkHelpStatus(this.value)" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 outline-none focus:border-rose-400 font-bold text-sm transition-all">
+                  <option value="нет">Нет, справляемся сами</option>
+                  <option value="да">Да! (Уведомление руководителю)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- БЛОК 2: СОБЫТИЯ И РИСКИ / КНОПКИ ДЕЙСТВИЯ -->
+          <div class="glass-card p-6 md:p-8 border-l-[8px] border-amber-500">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center font-bold text-sm">3</span>
+                <h2 class="text-lg font-bold text-slate-900">Блок 2. Дети, требующие внимания и важные события</h2>
+              </div>
+              <button type="button" onclick="markNoEvents()" class="text-xs font-bold text-slate-400 hover:text-indigo-600 transition-all">
+                <i class="fa-solid fa-circle-check mr-1.5"></i>Событий сегодня нет
+              </button>
+            </div>
+            <p class="text-xs text-slate-500 mb-6">Зафиксируйте инциденты, поведенческие триггеры или яркие успехи участников вашего отряда.</p>
+
+            <!-- НАБОР ЭКРАННЫХ КНОПОК -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+              <button type="button" onclick="openModal('modal-conflict')" class="flex items-center justify-center gap-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border-2 border-rose-100 p-4 rounded-2xl font-bold text-sm transition-all hover:scale-[1.02] active:scale-[0.98]">
+                <i class="fa-solid fa-user-injured text-lg"></i> Добавить конфликт
+              </button>
+              <button type="button" onclick="openModal('modal-individual')" class="flex items-center justify-center gap-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-2 border-indigo-100 p-4 rounded-2xl font-bold text-sm transition-all hover:scale-[1.02] active:scale-[0.98]">
+                <i class="fa-solid fa-child-reaching text-lg"></i> Добавить ребенка
+              </button>
+              <button type="button" onclick="openModal('modal-event')" class="flex items-center justify-center gap-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-2 border-emerald-100 p-4 rounded-2xl font-bold text-sm transition-all hover:scale-[1.02] active:scale-[0.98]">
+                <i class="fa-solid fa-star text-lg"></i> Добавить важное событие
+              </button>
+              <button type="button" onclick="triggerRedKid()" class="flex items-center justify-center gap-3 bg-red-600 hover:bg-red-700 text-white p-4 rounded-2xl font-bold text-sm transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-red-200">
+                <i class="fa-solid fa-radiation text-lg animate-spin"></i> Красный ребёнок дня
+              </button>
+            </div>
+
+            <!-- СПИСОК ДОБАВЛЕННЫХ НАБЛЮДЕНИЙ ЗА СЕГОДНЯ -->
+            <div class="space-y-3">
+              <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider block">Добавлено на сегодня:</span>
+              <div id="today-records-list" class="space-y-2">
+                <div class="text-xs text-slate-400 text-center py-6 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
+                  Вы пока не добавили ни одного инцидента или индивидуального наблюдения на сегодня.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- КНОПКА ОТПРАВКИ И СБОРКИ ОТЧЕТА -->
+          <div class="flex justify-end pt-2">
+            <button type="button" onclick="submitDailyReport()" class="w-full md:w-auto px-10 py-5 bg-indigo-600 hover:bg-indigo-700 text-white font-brand font-black tracking-wider text-sm rounded-2xl shadow-xl shadow-indigo-100 hover:scale-[1.02] active:scale-95 transition-all">
+              <i class="fa-solid fa-paper-plane mr-2"></i>ОТПРАВИТЬ ЕЖЕДНЕВНЫЙ ОТЧЕТ В СТАРШИЙ ЧАТ
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 2: ЦУП ЛАГЕРЯ / РУКОВОДСТВО / ЧАТ -->
+      <section id="tab-crm" class="tab-content hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- ЛЕВАЯ ЧАСТЬ: ЛЕНТА ОТЧЕТОВ / ЧАТ (КАК В ТЕЛЕГРАМЕ) -->
+          <div class="lg:col-span-2 glass-card p-6 flex flex-col h-[650px]">
+            <div class="flex items-center justify-between border-b pb-4 mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white font-bold">
+                  <i class="fa-solid fa-paper-plane"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-900">Общий Чат Команды / Авто-Выгрузка</h3>
+                  <p class="text-[10px] text-emerald-500 font-bold uppercase tracking-wider flex items-center gap-1">
+                    <span class="w-2 h-2 bg-emerald-500 rounded-full inline-block"></span> Подключен к Telegram / CRM Intelkids
+                  </p>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-slate-400" id="chat-count">Сообщений: 3</span>
+            </div>
+
+            <!-- САМА ЛЕНТА ЧАТА -->
+            <div id="chat-messages" class="flex-1 overflow-y-auto space-y-4 pr-2 text-sm">
+              <!-- Default Messages -->
+              <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-xl bg-slate-200 flex-shrink-0 flex items-center justify-center font-bold text-xs text-slate-600">СВ</div>
+                <div class="bg-slate-100 p-3.5 rounded-2xl max-w-[85%]">
+                  <p class="font-bold text-xs text-slate-600 mb-1">Старший Вожатый (Антон)</p>
+                  <p class="text-xs">Ребята, не забывайте сдавать ежедневную форму до 21:00! Сегодня экватор адаптации, следите за изолированными детьми.</p>
+                  <span class="text-[9px] text-slate-400 block text-right mt-1">17:45</span>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-xl bg-purple-200 flex-shrink-0 flex items-center justify-center font-bold text-xs text-purple-700">МП</div>
+                <div class="bg-indigo-50/50 p-3.5 rounded-2xl max-w-[85%] border border-indigo-100">
+                  <p class="font-bold text-xs text-indigo-700 mb-1">Вожатый Мария Петрова (1 отряд) — Автоотчёт (День 2)</p>
+                  <p class="text-xs font-mono whitespace-pre-line">🟢 Состояние отряда: стабильное (🙂).
+Сплочение идет хорошо. Конфликтов не зафиксировано.
+[Индивидуальное наблюдение] Смирнов Саша: перевозбуждение, тоска по дому. Проведена беседа.</p>
+                  <span class="text-[9px] text-indigo-400 block text-right mt-1">Вчера, 20:30</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ПРАВАЯ ЧАСТЬ: ИНТЕРАКТИВНЫЙ ТРЕКЕР ДЕТЕЙ (МГНОВЕННЫЙ СТАТУС) -->
+          <div class="glass-card p-6 flex flex-col h-[650px]">
+            <h3 class="font-brand font-black text-lg text-slate-900 mb-2">Отряд под микроскопом</h3>
+            <p class="text-xs text-slate-500 mb-4">Нажмите на ребенка, чтобы просмотреть его дневник динамики или вызвать тревожный статус.</p>
+
+            <div class="flex-1 overflow-y-auto space-y-3 pr-2">
+              <div id="crm-students-list" class="space-y-2">
+                <!-- Заполняется динамически JS -->
+              </div>
+            </div>
+
+            <div class="border-t pt-4 mt-4 bg-slate-50 p-3 rounded-2xl border">
+              <span class="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-2">Легенда статусов:</span>
+              <div class="grid grid-cols-2 gap-2 text-[10px]">
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Красный ребенок дня</div>
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Требует внимания</div>
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Позитивная адаптация</div>
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>Все стабильно</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 3: СВОДНЫЙ ОТЧЕТ ДЛЯ РОДИТЕЛЕЙ -->
+      <section id="tab-parents" class="tab-content hidden space-y-6">
+        <div class="glass-card p-6 md:p-10 bg-white border-t-[15px] border-indigo-600 max-w-4xl mx-auto">
+          
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b pb-8 mb-8">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 bg-indigo-100 rounded-2xl flex items-center justify-center text-indigo-700">
+                <i class="fa-solid fa-award text-2xl"></i>
+              </div>
+              <div>
+                <h3 class="font-brand font-black text-xl text-slate-900">Интеллектуальный отчет родителям</h3>
+                <p class="text-xs text-slate-400">Автоматически синтезируется системой на основе ежедневного трекинга вожатых</p>
+              </div>
+            </div>
+            
+            <!-- ВЫБОР РЕБЕНКА ДЛЯ ГЕНЕРАЦИИ -->
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-bold text-slate-500">Ребенок:</span>
+              <select id="parent-report-child-select" onchange="generateParentReport(this.value)" class="bg-indigo-50 border-2 border-indigo-100 rounded-xl p-2.5 text-xs font-bold text-indigo-950 outline-none focus:border-indigo-400 transition-all">
+                <!-- Наполняется из JS -->
+              </select>
+            </div>
+          </div>
+
+          <!-- ТЕЛО ОТЧЕТА (ИМИТАЦИЯ НАКОПИТЕЛЬНЫХ ДАННЫХ ЗА 14 ДНЕЙ) -->
+          <div id="parent-report-view" class="space-y-8 text-slate-700 leading-relaxed">
+            <!-- Генерируется динамически из JS -->
+          </div>
+
+          <!-- ФУТЕР ОТЧЕТА -->
+          <div class="mt-12 flex flex-col sm:flex-row items-center justify-between border-t pt-8 gap-4">
+            <div>
+              <p class="text-[9px] font-black text-slate-400 uppercase mb-1 tracking-widest">Куратор смены:</p>
+              <p class="text-lg font-black text-indigo-950">Академия Развития Intelkids</p>
+            </div>
+            <button onclick="window.print()" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition-all shadow-lg flex items-center gap-2">
+              <i class="fa-solid fa-print"></i> Печать отчета (PDF)
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ДОБАВИТЬ КОНФЛИКТ -->
+  <div id="modal-conflict" class="fixed inset-0 bg-slate-950/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-xl p-6 shadow-2xl space-y-6">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-brand font-black text-lg text-rose-700 flex items-center gap-2">
+          <i class="fa-solid fa-people-arrows"></i> Фиксация конфликта
+        </h3>
+        <button onclick="closeModal('modal-conflict')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <div>
+          <label class="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1 block">1. Участники конфликта</label>
+          <select id="conflict-p1" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 font-semibold outline-none focus:border-rose-400">
+            <option value="Выбор участников">Группа детей</option>
+            <option value="Ребёнок - Вожатый">Ребёнок — вожатый</option>
+            <option value="Ребёнок - Правила лагеря">Ребёнок — правила лагеря</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1 block">Конкретный ребенок (для связки с отчетом)</label>
+          <select id="conflict-student-id" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 font-semibold outline-none focus:border-rose-400">
+            <!-- Будет заполнено JS -->
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1 block">2. Тип конфликта</label>
+            <select id="conflict-type" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 font-semibold outline-none focus:border-rose-400">
+              <option value="Ссора / спор">Ссора / спор</option>
+              <option value="Агрессия словесная">Агрессия словесная</option>
+              <option value="Агрессия физическая">Агрессия физическая</option>
+              <option value="Игнорирование / исключение из группы">Игнорирование / исключение</option>
+              <option value="Нарушение правил">Нарушение правил</option>
+              <option value="Эмоциональный срыв">Эмоциональный срыв</option>
+              <option value="Жалоба ребёнка">Жалоба ребёнка</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1 block">3. Степень серьезности</label>
+            <select id="conflict-severity" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 font-semibold outline-none focus:border-rose-400">
+              <option value="Легкий — решено внутри отряда">Легкий — решено внутри отряда</option>
+              <option value="Средний — потребовалась помощь старшего">Средний — потребовалась помощь старшего</option>
+              <option value="Серьёзный — нужен психолог/руководство">Серьёзный — нужен психолог/руководство</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1 block">4. Что сделал вожатый</label>
+          <select id="conflict-action" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 font-semibold outline-none focus:border-rose-400">
+            <option value="Развёл участников, провел индивидуальный разговор">Развёл участников</option>
+            <option value="Индивидуальный разговор">Индивидуальный разговор</option>
+            <option value="Групповое обсуждение проблемы">Групповое обсуждение</option>
+            <option value="Включил ребёнка в деятельность">Включил ребёнка в деятельность</option>
+            <option value="Передал старшему вожатому">Передал старшему вожатому</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1 block">5. Результат</label>
+          <select id="conflict-result" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 font-semibold outline-none focus:border-rose-400">
+            <option value="Решено">Решено</option>
+            <option value="Наблюдаем">Наблюдаем</option>
+            <option value="Повторяется">Повторяется</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-3 pt-3">
+        <button onclick="closeModal('modal-conflict')" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition-all">Отмена</button>
+        <button onclick="saveConflict()" class="px-6 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs transition-all">Зафиксировать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ДОБАВИТЬ ИНДИВИДУАЛЬНОЕ НАБЛЮДЕНИЕ -->
+  <div id="modal-individual" class="fixed inset-0 bg-slate-950/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-xl p-6 shadow-2xl space-y-6">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-brand font-black text-lg text-indigo-700 flex items-center gap-2">
+          <i class="fa-solid fa-child"></i> Индивидуальное Наблюдение
+        </h3>
+        <button onclick="closeModal('modal-individual')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <div>
+          <label class="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1 block">Выберите ребенка</label>
+          <select id="ind-student-id" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 font-semibold outline-none focus:border-indigo-400">
+            <!-- Наполняется из JS -->
+          </select>
+        </div>
+
+        <!-- ЧЕКБОКСЫ СОСТОЯНИЯ -->
+        <div class="space-y-4">
+          <!-- Социальное -->
+          <div>
+            <span class="text-[10px] font-black text-indigo-500 uppercase tracking-widest block mb-2">Социальное состояние</span>
+            <div class="grid grid-cols-2 gap-2" id="ind-social-box">
+              <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/60 cursor-pointer hover:bg-indigo-50/30 text-xs">
+                <input type="checkbox" value="сложно включается" class="rounded text-indigo-600">
+                <span>сложно включается</span>
+              </label>
+              <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/60 cursor-pointer hover:bg-indigo-50/30 text-xs">
+                <input type="checkbox" value="избегает группы" class="rounded text-indigo-600">
+                <span>избегает группы</span>
+              </label>
+              <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/60 cursor-pointer hover:bg-indigo-50/30 text-xs">
+                <input type="checkbox" value="лидерство" class="rounded text-indigo-600">
+                <span>лидерство</span>
+              </label>
+              <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/60 cursor-pointer hover:bg-indigo-50/30 text-xs">
+                <input type="checkbox" value="нашёл друзей" class="rounded text-indigo-600">
+                <span>нашёл друзей</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Эмоциональное -->
+          <div>
+            <span class="text-[10px] font-black text-indigo-500 uppercase tracking-widest block mb-2">Эмоциональное состояние</span>
+            <div class="grid grid-cols-2 gap-2" id="ind-emotion-box">
+              <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/60 cursor-pointer hover:bg-indigo-50/30 text-xs">
+                <input type="checkbox" value="тревожность" class="rounded text-indigo-600">
+                <span>тревожность</span>
+              </label>
+              <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/60 cursor-pointer hover:bg-indigo-50/30 text-xs">
+                <input type="checkbox" value="тоска по дому" class="rounded text-indigo-600">
+                <span>тоска по дому</span>
+              </label>
+              <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/60 cursor-pointer hover:bg-indigo-50/30 text-xs">
+                <input type="checkbox" value="перевозбуждение" class="rounded text-indigo-600">
+                <span>перевозбуждение</span>
+              </label>
+              <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/60 cursor-pointer hover:bg-indigo-50/30 text-xs">
+                <input type="checkbox" value="стабилен" class="rounded text-indigo-600" checked>
+                <span>стабилен</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Поведение -->
+          <div>
+            <span class="text-[10px] font-black text-indigo-500 uppercase tracking-widest block mb-2">Поведение</span>
+            <div class="grid grid-cols-2 gap-2" id="ind-behavior-box">
+              <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/60 cursor-pointer hover:bg-indigo-50/30 text-xs">
+                <input type="checkbox" value="нарушает правила" class="rounded text-indigo-600">
+                <span>нарушает правила</span>
+              </label>
+              <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/60 cursor-pointer hover:bg-indigo-50/30 text-xs">
+                <input type="checkbox" value="замкнут" class="rounded text-indigo-600">
+                <span>замкнут</span>
+              </label>
+              <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/60 cursor-pointer hover:bg-indigo-50/30 text-xs">
+                <input type="checkbox" value="самостоятельный" class="rounded text-indigo-600" checked>
+                <span>самостоятельный</span>
+              </label>
+              <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/60 cursor-pointer hover:bg-indigo-50/30 text-xs">
+                <input type="checkbox" value="помогает другим" class="rounded text-indigo-600">
+                <span>помогает другим</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-3 pt-3">
+        <button onclick="closeModal('modal-individual')" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition-all">Отмена</button>
+        <button onclick="saveIndividual()" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs transition-all">Добавить наблюдение</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ДОБАВИТЬ ВАЖНОЕ СОБЫТИЕ -->
+  <div id="modal-event" class="fixed inset-0 bg-slate-950/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-xl p-6 shadow-2xl space-y-6">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-brand font-black text-lg text-emerald-700 flex items-center gap-2">
+          <i class="fa-solid fa-star"></i> Добавить важное событие
+        </h3>
+        <button onclick="closeModal('modal-event')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <div>
+          <label class="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1 block">Выберите ребенка</label>
+          <select id="event-student-id" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 font-semibold outline-none focus:border-emerald-400">
+            <!-- Наполняется из JS -->
+          </select>
+        </div>
+
+        <div>
+          <label class="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1 block">Категория события</label>
+          <select id="event-type" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 font-semibold outline-none focus:border-emerald-400">
+            <option value="травма / самочувствие">травма / самочувствие (обращение в медпункт)</option>
+            <option value="отказ от участия">отказ от участия в мероприятии</option>
+            <option value="яркий успех ребёнка">яркий успех ребёнка (победа, раскрытие таланта)</option>
+            <option value="запрос ребёнка на разговор">запрос ребёнка на индивидуальный разговор</option>
+            <option value="другое">другое событие</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1 block">Краткое описание (1 строка)</label>
+          <input type="text" id="event-desc" placeholder="Например: Победил в конкурсе визиток отряда" class="w-full border-2 border-slate-100 p-3.5 bg-white rounded-xl font-semibold outline-none focus:border-emerald-400">
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-3 pt-3">
+        <button onclick="closeModal('modal-event')" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition-all">Отмена</button>
+        <button onclick="saveEvent()" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition-all">Зафиксировать событие</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: КРАСНЫЙ РЕБЕНОК -->
+  <div id="modal-red" class="fixed inset-0 bg-slate-950/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-xl p-6 shadow-2xl space-y-6 border-t-8 border-rose-600">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-brand font-black text-lg text-rose-700 flex items-center gap-2">
+          <i class="fa-solid fa-radiation animate-bounce"></i> Красный ребёнок дня!
+        </h3>
+        <button onclick="closeModal('modal-red')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <p class="text-xs text-slate-500 leading-relaxed">
+        ⚠️ <strong>Экстренный сигнал.</strong> Вызов этого статуса немедленно формирует уведомление куратору и психологу лагеря в CRM-систему. Используйте при кризисных состояниях, травмах или сильной агрессии.
+      </p>
+
+      <div class="space-y-4 text-sm">
+        <div>
+          <label class="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1 block">Выберите ребенка</label>
+          <select id="red-student-id" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 font-semibold outline-none focus:border-rose-400">
+            <!-- Наполняется из JS -->
+          </select>
+        </div>
+
+        <div>
+          <label class="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1 block">Причина вызова</label>
+          <select id="red-reason" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 font-semibold outline-none focus:border-rose-400">
+            <option value="Отказ от еды / сильное уныние">Отказ от еды / сильное уныние / плач</option>
+            <option value="Физическое столкновение с другим ребенком">Физическое столкновение / драка</option>
+            <option value="Истерика / эмоциональный срыв">Истерика / эмоциональный срыв</option>
+            <option value="Побег из зоны отряда / нарушение границ">Побег из зоны отряда / нарушение границ</option>
+            <option value="Медицинская жалоба / сильная вялость">Медицинская жалоба / сильная вялость</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-3 pt-3">
+        <button onclick="closeModal('modal-red')" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition-all">Отмена</button>
+        <button onclick="saveRedKid()" class="px-6 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs transition-all shadow-lg shadow-rose-200">ОТПРАВИТЬ СИГНАЛ SOS</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ----------------------------------------------------
+    // БД ДЕТЕЙ И ОТЧЕТОВ (Эмуляция долгосрочной смены лагеря)
+    // ----------------------------------------------------
+    const studentsDatabase = {
+      "1": [
+        { id: "101", name: "Никита Козлов", age: 12, parent: "Козлова Ольга +7 (903) 111-22-33", history: [] },
+        { id: "102", name: "Алиса Воробьева", age: 13, parent: "Воробьев Игорь +7 (905) 444-55-66", history: [] },
+        { id: "103", name: "Тимофей Морозов", age: 12, parent: "Морозова Ирина +7 (909) 777-88-99", history: [] },
+        { id: "104", name: "Даниил Лебедев", age: 11, parent: "Лебедев Виктор +7 (911) 222-33-44", history: [] },
+        { id: "105", name: "Милена Захарова", age: 13, parent: "Захарова Кристина +7 (915) 555-66-77", history: [] }
+      ],
+      "2": [
+        { id: "201", name: "Павел Громов", age: 9, parent: "Громова Елена +7 (916) 123-45-67", history: [] },
+        { id: "202", name: "Елизавета Соколова", age: 10, parent: "Соколов Иван +7 (926) 987-65-43", history: [] },
+        { id: "203", name: "Ярослав Волков", age: 9, parent: "Волкова Анна +7 (936) 555-44-33", history: [] },
+        { id: "204", name: "Кира Тарасова", age: 10, parent: "Тарасов Олег +7 (903) 777-11-22", history: [] }
+      ],
+      "3": [
+        { id: "301", name: "Марк Савельев", age: 15, parent: "Савельева Наталья +7 (921) 111-44-55", history: [] },
+        { id: "302", name: "Диана Чернова", age: 14, parent: "Чернов Артур +7 (925) 222-88-99", history: [] },
+        { id: "303", name: "Роман Бирюков", age: 15, parent: "Бирюкова Ольга +7 (905) 333-66-77", history: [] }
+      ]
+    };
+
+    // Наполнение эмуляции истории за прошлые дни для сборки отчета
+    function setupMocks() {
+      // 1 отряд
+      studentsDatabase["1"][0].history = [
+        { day: 1, type: "individual", social: ["сложно включается"], emotion: ["тоска по дому"], behavior: ["замкнут"] },
+        { day: 2, type: "individual", social: ["сложно включается"], emotion: ["грусть"], behavior: ["самостоятельный"] },
+        { day: 3, type: "individual", social: ["нашёл друзей"], emotion: ["стабилен"], behavior: ["самостоятельный", "помогает другим"] },
+        { day: 4, type: "event", eventType: "яркий успех ребёнка", desc: "Сделал отличный проект в команде" }
+      ];
+
+      studentsDatabase["1"][1].history = [
+        { day: 1, type: "individual", social: ["лидерство"], emotion: ["стабилен"], behavior: ["самостоятельный", "помогает другим"] },
+        { day: 2, type: "individual", social: ["лидерство", "нашёл друзей"], emotion: ["стабилен"], behavior: ["самостоятельный"] },
+        { day: 3, type: "event", eventType: "яркий успех ребёнка", desc: "Выбрана капитаном космического отряда" }
+      ];
+
+      studentsDatabase["1"][2].history = [
+        { day: 1, type: "individual", social: ["сложно включается"], emotion: ["тревожность"], behavior: ["замкнут"] },
+        { day: 2, type: "conflict", p1: "Ребёнок - Правила лагеря", severity: "Легкий — решено внутри отряда", action: "Индивидуальный разговор", res: "Решено" },
+        { day: 3, type: "individual", social: ["нашёл друзей"], emotion: ["стабилен"], behavior: ["самостоятельный"] }
+      ];
+
+      studentsDatabase["1"][3].history = [
+        { day: 1, type: "individual", social: ["сложно включается"], emotion: ["тоска по дому"], behavior: ["замкнут"] },
+        { day: 2, type: "individual", social: ["сложно включается"], emotion: ["тоска по дому"], behavior: ["замкнут"] },
+        { day: 3, type: "individual", social: ["сложно включается"], emotion: ["грусть"], behavior: ["замкнут"] }
+      ];
+    }
+
+    // Состояние формы за сегодня
+    let currentSquadStatus = 'stable';
+    let todayActions = []; // Хранит временные записи за текущий день
+
+    window.onload = function() {
+      setupMocks();
+      loadGroupStudents();
+      renderTodayRecords();
+      renderCRMStudents();
+    }
+
+    // Переключение вкладок (CRM-подход)
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+
+      document.querySelectorAll('header nav button, header div button').forEach(btn => {
+        btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-md');
+        btn.classList.add('text-indigo-600', 'hover:bg-indigo-100/50');
+      });
+
+      const activeBtn = document.getElementById(`btn-${tabId}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-indigo-600', 'hover:bg-indigo-100/50');
+        activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-md');
+      }
+
+      if (tabId === 'tab-parents') {
+        fillParentSelect();
+      }
+    }
+
+    // Локализация списка студентов на основе выбранного отряда
+    function loadGroupStudents() {
+      const selectedGroup = document.getElementById("reg-group").value;
+      const students = studentsDatabase[selectedGroup] || [];
+
+      // Заполняем селекты в модалках
+      const conflictSelect = document.getElementById("conflict-student-id");
+      const indSelect = document.getElementById("ind-student-id");
+      const eventSelect = document.getElementById("event-student-id");
+      const redSelect = document.getElementById("red-student-id");
+
+      [conflictSelect, indSelect, eventSelect, redSelect].forEach(sel => {
+        sel.innerHTML = "";
+        students.forEach(st => {
+          let opt = document.createElement("option");
+          opt.value = st.id;
+          opt.textContent = `${st.name} (${st.age} лет)`;
+          sel.appendChild(opt);
+        });
+      });
+
+      renderCRMStudents();
+    }
+
+    // Модификация статуса отряда
+    function setSquadStatus(status) {
+      currentSquadStatus = status;
+      const btnStable = document.getElementById("status-stable");
+      const btnTension = document.getElementById("status-tension");
+      const btnCrisis = document.getElementById("status-crisis");
+
+      [btnStable, btnTension, btnCrisis].forEach(btn => {
+        btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-500 hover:bg-slate-100";
+      });
+
+      const block = document.getElementById("squad-tension-block");
+
+      if (status === 'stable') {
+        btnStable.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-emerald-100 text-emerald-800";
+        block.classList.add('hidden');
+      } else if (status === 'tension') {
+        btnTension.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-amber-100 text-amber-800";
+        block.classList.remove('hidden');
+      } else {
+        btnCrisis.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-rose-100 text-rose-800 animate-pulse";
+        block.classList.remove('hidden');
+      }
+    }
+
+    // Проверка необходимости помощи старшего вожатого
+    function checkHelpStatus(val) {
+      if (val === 'da') {
+        triggerAlertBanner("Вожатый запросил экстренную помощь старшего для отряда!");
+      }
+    }
+
+    // ----------------------------------------------------
+    // УПРАВЛЕНИЕ МОДАЛЬНЫМИ ОКНАМИ И ХРАНИЛИЩЕМ ЗА ДЕНЬ
+    // ----------------------------------------------------
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function triggerAlertBanner(text) {
+      const banner = document.getElementById("alertBanner");
+      document.getElementById("alertBannerText").textContent = text;
+      banner.classList.remove("-translate-y-24", "opacity-0");
+      banner.classList.add("translate-y-0", "opacity-100");
+    }
+
+    function closeAlertBanner() {
+      const banner = document.getElementById("alertBanner");
+      banner.classList.add("-translate-y-24", "opacity-0");
+      banner.classList.remove("translate-y-0", "opacity-100");
+    }
+
+    function getStudentName(id) {
+      const group = document.getElementById("reg-group").value;
+      const list = studentsDatabase[group] || [];
+      const st = list.find(s => s.id === id);
+      return st ? st.name : "Неизвестный ребенок";
+    }
+
+    // СОХРАНЕНИЕ: КОНФЛИКТ
+    function saveConflict() {
+      const studentId = document.getElementById("conflict-student-id").value;
+      const p1 = document.getElementById("conflict-p1").value;
+      const type = document.getElementById("conflict-type").value;
+      const severity = document.getElementById("conflict-severity").value;
+      const act = document.getElementById("conflict-action").value;
+      const res = document.getElementById("conflict-result").value;
+
+      const record = {
+        id: Date.now().toString(),
+        studentId: studentId,
+        studentName: getStudentName(studentId),
+        type: "conflict",
+        conflictType: type,
+        p1: p1,
+        severity: severity,
+        action: act,
+        result: res
+      };
+
+      todayActions.push(record);
+      closeModal('modal-conflict');
+      renderTodayRecords();
+      renderCRMStudents();
+    }
+
+    // СОХРАНЕНИЕ: ИНДИВИДУАЛЬНОЕ НАБЛЮДЕНИЕ
+    function saveIndividual() {
+      const studentId = document.getElementById("ind-student-id").value;
+      
+      const socials = Array.from(document.querySelectorAll("#ind-social-box input:checked")).map(el => el.value);
+      const emotions = Array.from(document.querySelectorAll("#ind-emotion-box input:checked")).map(el => el.value);
+      const behaviors = Array.from(document.querySelectorAll("#ind-behavior-box input:checked")).map(el => el.value);
+
+      const record = {
+        id: Date.now().toString(),
+        studentId: studentId,
+        studentName: getStudentName(studentId),
+        type: "individual",
+        social: socials,
+        emotion: emotions,
+        behavior: behaviors
+      };
+
+      todayActions.push(record);
+      closeModal('modal-individual');
+      renderTodayRecords();
+      renderCRMStudents();
+    }
+
+    // СОХРАНЕНИЕ: СОБЫТИЕ
+    function saveEvent() {
+      const studentId = document.getElementById("event-student-id").value;
+      const type = document.getElementById("event-type").value;
+      const desc = document.getElementById("event-desc").value || "Описание отсутствует";
+
+      const record = {
+        id: Date.now().toString(),
+        studentId: studentId,
+        studentName: getStudentName(studentId),
+        type: "event",
+        eventType: type,
+        desc: desc
+      };
+
+      todayActions.push(record);
+      closeModal('modal-event');
+      renderTodayRecords();
+      renderCRMStudents();
+    }
+
+    // СОХРАНЕНИЕ: КРАСНЫЙ РЕБЕНОК ДНЯ
+    function triggerRedKid() {
+      openModal('modal-red');
+    }
+
+    function saveRedKid() {
+      const studentId = document.getElementById("red-student-id").value;
+      const reason = document.getElementById("red-reason").value;
+      const name = getStudentName(studentId);
+
+      const record = {
+        id: Date.now().toString(),
+        studentId: studentId,
+        studentName: name,
+        type: "red",
+        reason: reason
+      };
+
+      todayActions.push(record);
+      closeModal('modal-red');
+      
+      // Мгновенный триггер баннера для CRM руководителя
+      triggerAlertBanner(`🚨 КРИТИЧЕСКИЙ СТАТУС: ${name} объявлен красным ребенком дня! Причина: ${reason}`);
+      
+      renderTodayRecords();
+      renderCRMStudents();
+    }
+
+    function markNoEvents() {
+      todayActions = [];
+      renderTodayRecords();
+      showToast("Зафиксировано отсутствие происшествий за сегодня");
+    }
+
+    function deleteRecord(id) {
+      todayActions = todayActions.filter(r => r.id !== id);
+      renderTodayRecords();
+      renderCRMStudents();
+    }
+
+    // РЕНДЕР ТЕКУЩИХ ЗАПИСЕЙ НА ЭКРАНЕ ФОРМЫ
+    function renderTodayRecords() {
+      const container = document.getElementById("today-records-list");
+      if (todayActions.length === 0) {
+        container.innerHTML = `
+          <div class="text-xs text-slate-400 text-center py-6 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
+            Вы пока не добавили ни одного инцидента или индивидуального наблюдения на сегодня.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = "";
+      todayActions.forEach(rec => {
+        let card = document.createElement("div");
+        card.className = "p-4 rounded-xl border flex items-center justify-between text-xs bg-white shadow-sm transition-all";
+
+        if (rec.type === 'conflict') {
+          card.classList.add("border-rose-200");
+          card.innerHTML = `
+            <div>
+              <span class="bg-rose-100 text-rose-800 px-2.5 py-1 rounded-full font-bold text-[10px] mr-2">КОНФЛИКТ</span>
+              <strong>${rec.studentName}</strong>: ${rec.conflictType} (${rec.severity}). Вожатый: ${rec.action}.
+            </div>
+            <button onclick="deleteRecord('${rec.id}')" class="text-rose-400 hover:text-rose-600"><i class="fa-solid fa-trash-can"></i></button>
+          `;
+        } else if (rec.type === 'individual') {
+          card.classList.add("border-indigo-200");
+          card.innerHTML = `
+            <div>
+              <span class="bg-indigo-100 text-indigo-800 px-2.5 py-1 rounded-full font-bold text-[10px] mr-2">НАБЛЮДЕНИЕ</span>
+              <strong>${rec.studentName}</strong>: Соц: [${rec.social.join(', ')}], Эмоции: [${rec.emotion.join(', ')}], Повед: [${rec.behavior.join(', ')}].
+            </div>
+            <button onclick="deleteRecord('${rec.id}')" class="text-indigo-400 hover:text-indigo-600"><i class="fa-solid fa-trash-can"></i></button>
+          `;
+        } else if (rec.type === 'event') {
+          card.classList.add("border-emerald-200");
+          card.innerHTML = `
+            <div>
+              <span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-bold text-[10px] mr-2">СОБЫТИЕ</span>
+              <strong>${rec.studentName}</strong>: ${rec.eventType} (${rec.desc}).
+            </div>
+            <button onclick="deleteRecord('${rec.id}')" class="text-emerald-400 hover:text-emerald-600"><i class="fa-solid fa-trash-can"></i></button>
+          `;
+        } else if (rec.type === 'red') {
+          card.classList.add("border-red-400", "bg-red-50/50");
+          card.innerHTML = `
+            <div>
+              <span class="bg-red-600 text-white px-2.5 py-1 rounded-full font-bold text-[10px] mr-2 animate-pulse">КРАСНЫЙ СТАТУС</span>
+              <strong>${rec.studentName}</strong>: ${rec.reason}.
+            </div>
+            <button onclick="deleteRecord('${rec.id}')" class="text-red-600 hover:text-red-800"><i class="fa-solid fa-trash-can"></i></button>
+          `;
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    // ----------------------------------------------------
+    // ОТПРАВКА И ЭМУЛЯЦИЯ ЛЕНТЫ ЧАТА
+    // ----------------------------------------------------
+    function submitDailyReport() {
+      const group = document.getElementById("reg-group").value;
+      const groupName = document.getElementById("reg-group").options[document.getElementById("reg-group").selectedIndex].text;
+      const day = document.getElementById("reg-day").value;
+      const counselor = document.getElementById("reg-counselor").value;
+      const squadMood = document.getElementById("squad-mood").value;
+      const squadDynamics = document.getElementById("squad-dynamics").value;
+
+      // Получаем типы напряжений
+      let tensions = [];
+      if (currentSquadStatus !== 'stable') {
+        tensions = Array.from(document.querySelectorAll("input[name='tension-type']:checked")).map(el => el.value);
+      }
+
+      // Сохраняем в базу данных каждого ребенка сегодняшние данные
+      todayActions.forEach(act => {
+        const student = studentsDatabase[group].find(s => s.id === act.studentId);
+        if (student) {
+          // Записываем в хронологию
+          student.history.push({
+            day: parseInt(day),
+            ...act
+          });
+        }
+      });
+
+      // Сборка автоматического отчета вожатого в чат
+      let statusEmoji = currentSquadStatus === 'stable' ? '🟢' : currentSquadStatus === 'tension' ? '🟡' : '🔴';
+      let reportText = `${statusEmoji} <strong>Отчет вожатого ${counselor}</strong> (${groupName}) — День ${day}\n\n`;
+      reportText += `<strong>Состояние отряда:</strong> ${squadMood}\n`;
+      reportText += `<strong>Динамика группы:</strong> ${squadDynamics}\n`;
+      
+      if (tensions.length > 0) {
+        reportText += `⚠️ <strong>Напряжения:</strong> ${tensions.join(', ')}\n`;
+      }
+
+      if (todayActions.length > 0) {
+        reportText += `\n📝 <strong>Инциденты и наблюдения дня:</strong>\n`;
+        todayActions.forEach(act => {
+          if (act.type === 'conflict') {
+            reportText += `• Конфликт: ${act.studentName} (${act.conflictType}) - ${act.result}\n`;
+          } else if (act.type === 'individual') {
+            reportText += `• Наблюдение: ${act.studentName} (Эмоции: ${act.emotion.join('/')})\n`;
+          } else if (act.type === 'event') {
+            reportText += `• Успех/Событие: ${act.studentName} (${act.desc})\n`;
+          } else if (act.type === 'red') {
+            reportText += `🚨 КРАСНЫЙ РЕБЕНОК: ${act.studentName} (${act.reason})\n`;
+          }
+        });
+      } else {
+        reportText += `\n✅ Происшествий в отряде нет.`;
+      }
+
+      // Добавление в чат
+      addChatMessage(counselor, reportText);
+      showToast("Отчет успешно выгружен в CRM и отправлен команде!");
+
+      // Очищаем форму дня
+      todayActions = [];
+      renderTodayRecords();
+      renderCRMStudents();
+      switchTab('tab-crm');
+    }
+
+    function addChatMessage(author, text) {
+      const container = document.getElementById("chat-messages");
+      const msg = document.createElement("div");
+      msg.className = "flex items-start gap-3 animate-in fade-in slide-in-from-bottom-2";
+      msg.innerHTML = `
+        <div class="w-8 h-8 rounded-xl bg-indigo-200 flex-shrink-0 flex items-center justify-center font-bold text-xs text-indigo-700">
+          ${author.substring(0,2).toUpperCase()}
+        </div>
+        <div class="bg-indigo-50/50 p-3.5 rounded-2xl max-w-[85%] border border-indigo-100">
+          <p class="font-bold text-xs text-indigo-700 mb-1">${author} (Автоотчёт)</p>
+          <p class="text-xs font-mono whitespace-pre-line">${text}</p>
+          <span class="text-[9px] text-indigo-400 block text-right mt-1">Только что</span>
+        </div>
+      `;
+      container.appendChild(msg);
+      container.scrollTop = container.scrollHeight;
+
+      // Обновляем количество
+      const currentCount = parseInt(document.getElementById("chat-count").textContent.replace(/\D/g, "")) || 0;
+      document.getElementById("chat-count").textContent = `Сообщений: ${currentCount + 1}`;
+    }
+
+    // ----------------------------------------------------
+    // ПАНЕЛЬ СТАТУСОВ CRM (МГНОВЕННЫЙ СВЯЗАННЫЙ ПРОФИЛЬ)
+    // ----------------------------------------------------
+    function renderCRMStudents() {
+      const group = document.getElementById("reg-group").value;
+      const list = studentsDatabase[group] || [];
+      const container = document.getElementById("crm-students-list");
+      
+      container.innerHTML = "";
+      list.forEach(st => {
+        // Определение актуального статуса на основе истории
+        let statusColor = "bg-slate-300";
+        let statusText = "Стабилен";
+
+        const hasRed = st.history.some(h => h.type === 'red') || todayActions.some(a => a.studentId === st.id && a.type === 'red');
+        const hasConflict = st.history.some(h => h.type === 'conflict') || todayActions.some(a => a.studentId === st.id && a.type === 'conflict');
+        const hasPositive = st.history.some(h => h.eventType === 'яркий успех ребёнка') || todayActions.some(a => a.studentId === st.id && a.eventType === 'яркий успех ребёнка');
+
+        if (hasRed) {
+          statusColor = "bg-rose-500 animate-pulse";
+          statusText = "Экстренно: SOS!";
+        } else if (hasConflict) {
+          statusColor = "bg-amber-500";
+          statusText = "Конфликтный триггер";
+        } else if (hasPositive) {
+          statusColor = "bg-emerald-500";
+          statusText = "Прогресс / Успех";
+        }
+
+        let item = document.createElement("div");
+        item.className = "p-3 bg-slate-50 rounded-xl border flex items-center justify-between cursor-pointer hover:bg-slate-100 transition-all";
+        item.onclick = () => {
+          switchTab('tab-parents');
+          document.getElementById("parent-report-child-select").value = st.id;
+          generateParentReport(st.id);
+        };
+
+        item.innerHTML = `
+          <div>
+            <h4 class="font-bold text-xs text-slate-800">${st.name}</h4>
+            <p class="text-[9px] text-slate-400 font-bold uppercase mt-0.5">Возраст: ${st.age} лет | Родитель: ${st.parent.split(' ')[0]}</p>
+          </div>
+          <span class="flex items-center gap-1.5 text-[9px] font-bold text-slate-600">
+            <span class="w-2 h-2 rounded-full ${statusColor}"></span> ${statusText}
+          </span>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    // ----------------------------------------------------
+    // АВТО-ИНТЕЛЛЕКТУАЛЬНЫЙ ОТЧЕТ ДЛЯ РОДИТЕЛЯ (14 ДНЕЙ)
+    // ----------------------------------------------------
+    function fillParentSelect() {
+      const group = document.getElementById("reg-group").value;
+      const list = studentsDatabase[group] || [];
+      const select = document.getElementById("parent-report-child-select");
+      
+      select.innerHTML = "";
+      list.forEach(st => {
+        let opt = document.createElement("option");
+        opt.value = st.id;
+        opt.textContent = st.name;
+        select.appendChild(opt);
+      });
+
+      if (list.length > 0) {
+        generateParentReport(list[0].id);
+      }
+    }
+
+    function generateParentReport(studentId) {
+      const group = document.getElementById("reg-group").value;
+      const student = studentsDatabase[group].find(s => s.id === studentId);
+      const view = document.getElementById("parent-report-view");
+
+      if (!student) {
+        view.innerHTML = `<p class="text-slate-400 text-center">Выберите ребенка из списка.</p>`;
+        return;
+      }
+
+      // АВТОМАТИЧЕСКИЙ СИНТЕЗ ОПИСАНИЯ НА ОСНОВЕ СТАТУСОВ (Без ручной писанины)
+      let adaptationDay = 3; 
+      let hasFriendship = false;
+      let hasLeadership = false;
+      let hasEvent = false;
+      let successNote = "Ребенок активно проявил себя в командных викторинах лагеря.";
+
+      // Чтение истории смены
+      student.history.forEach(h => {
+        if (h.social && h.social.includes("нашёл друзей")) hasFriendship = true;
+        if (h.social && h.social.includes("лидерство")) hasLeadership = true;
+        if (h.type === "event" && h.eventType === "яркий успех ребёнка") {
+          hasEvent = true;
+          successNote = h.desc;
+        }
+      });
+
+      // Генерация адаптивных блоков текста
+      let friendshipText = hasFriendship 
+        ? "сформировал устойчивую дружбу и легко нашел себе компанию сверстников." 
+        : "сохранял индивидуальную автономию, но активно взаимодействовал в играх.";
+
+      let leadershipText = hasLeadership 
+        ? "проявил выраженные лидерские качества, вел отряд за собой в проектных сессиях." 
+        : "показал себя как ответственный и надежный командный игрок.";
+
+      view.innerHTML = `
+        <div class="p-6 bg-slate-50 rounded-3xl border-2 border-indigo-50/50 space-y-4">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs font-bold text-indigo-950">
+            <div><span class="text-slate-400 block font-normal mb-1">ФИО ребенка:</span> ${student.name}</div>
+            <div><span class="text-slate-400 block font-normal mb-1">Возраст:</span> ${student.age} лет</div>
+            <div><span class="text-slate-400 block font-normal mb-1">Смена:</span> Летняя смена-2026</div>
+            <div><span class="text-slate-400 block font-normal mb-1">Контакты:</span> ${student.parent.split(' ').slice(1).join(' ')}</div>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <h4 class="font-brand font-black text-lg text-indigo-950 border-b pb-2">Основные итоги адаптации за 14 дней:</h4>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-5 bg-emerald-50 rounded-3xl border border-emerald-100 flex items-start gap-4">
+              <div class="w-10 h-10 bg-emerald-100 rounded-2xl flex items-center justify-center text-emerald-700 flex-shrink-0">
+                <i class="fa-solid fa-hourglass-start"></i>
+              </div>
+              <div>
+                <h5 class="font-bold text-xs text-emerald-800 uppercase tracking-wider mb-1">Скорость адаптации</h5>
+                <p class="text-xs text-slate-600">Ребенок полностью адаптировался к ритму и правилам лагеря на <strong>${adaptationDay}-й день</strong> смены.</p>
+              </div>
+            </div>
+
+            <div class="p-5 bg-indigo-50 rounded-3xl border border-indigo-100 flex items-start gap-4">
+              <div class="w-10 h-10 bg-indigo-100 rounded-2xl flex items-center justify-center text-indigo-700 flex-shrink-0">
+                <i class="fa-solid fa-user-group"></i>
+              </div>
+              <div>
+                <h5 class="font-bold text-xs text-indigo-800 uppercase tracking-wider mb-1">Социальные связи</h5>
+                <p class="text-xs text-slate-600">За время пребывания на смене ребенок ${friendshipText}</p>
+              </div>
+            </div>
+
+            <div class="p-5 bg-amber-50 rounded-3xl border border-amber-100 flex items-start gap-4">
+              <div class="w-10 h-10 bg-amber-100 rounded-2xl flex items-center justify-center text-amber-700 flex-shrink-0">
+                <i class="fa-solid fa-crown"></i>
+              </div>
+              <div>
+                <h5 class="font-bold text-xs text-amber-800 uppercase tracking-wider mb-1">Лидерский потенциал</h5>
+                <p class="text-xs text-slate-600">${leadershipText}</p>
+              </div>
+            </div>
+
+            <div class="p-5 bg-rose-50 rounded-3xl border border-rose-100 flex items-start gap-4">
+              <div class="w-10 h-10 bg-rose-100 rounded-2xl flex items-center justify-center text-rose-700 flex-shrink-0">
+                <i class="fa-solid fa-star-of-david"></i>
+              </div>
+              <div>
+                <h5 class="font-bold text-xs text-rose-800 uppercase tracking-wider mb-1">Творческая активность</h5>
+                <p class="text-xs text-slate-600">Проявил инициативу в лагерных событиях. Яркое достижение: <strong>"${successNote}"</strong>.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-6 bg-slate-900 text-white rounded-3xl relative overflow-hidden">
+            <h5 class="text-[10px] font-black uppercase tracking-widest text-indigo-400 mb-2">Методическая рекомендация психолога:</h5>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Рекомендуется поддерживать самостоятельность ребенка в принятии бытовых решений. Поощрять участие в групповых спортивных или творческих секциях для удержания высокой социальной динамики, зафиксированной в лагере Intelkids.
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    // ВСПОМОГАТЕЛЬНЫЙ ТОСТ
+    function showToast(msg) {
+      const toast = document.createElement("div");
+      toast.className = "fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-8 py-3 rounded-2xl shadow-2xl z-50 font-bold text-xs tracking-wide animate-bounce";
+      toast.textContent = msg;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 2500);
+    }
+  </script>
+</body>
+</html>
